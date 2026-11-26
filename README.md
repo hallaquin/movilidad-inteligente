@@ -31,23 +31,27 @@ falta para las próximas unidades en cada sentido.
 - Búsqueda de paradas por nombre, sin importar mayúsculas ni acentos.
 - Detalle de cada parada al tocarla, con sus conexiones.
 - Simulador de GPS independiente y posiciones en tiempo real por WebSocket.
+- Aplicación web progresiva (PWA): se puede instalar y, sin conexión, abre con las rutas y
+  paradas. Las posiciones y los tiempos no se guardan, para no mostrar datos viejos.
+- Límite de peticiones por IP y despliegue con Docker Compose.
 
 **Fuera de alcance y limitaciones**
 
-- Todavía no es instalable como PWA, no tiene Docker ni límite de peticiones.
 - Sin datos reales de la flota, horarios, tráfico ni interrupciones del servicio.
 - No incluye la Línea 5, el Cabletrén ni los Metrocables.
 - Los ramales de las líneas 2 y 4 se tomaron como están en OpenStreetMap.
 - Las conexiones solo se detectan entre estaciones con el mismo nombre.
 - La distancia a la parada es en línea recta, no caminando.
 - Las posiciones se guardan en memoria: no hay historial ni varios servidores.
-- El navegador solo entrega la ubicación en `localhost` o con HTTPS.
+- El navegador solo permite la ubicación y la instalación en `localhost` o con HTTPS; la
+  versión local no incluye HTTPS.
 - Las imágenes del mapa requieren internet.
+- Los límites de peticiones viven en memoria, para un solo proceso.
 
 ## Requerimientos del sistema
 
-- Python 3.11 o superior (probado con 3.13).
-- Node.js 20 o superior (probado con 22).
+- **Con Docker (recomendado):** Docker 24+ y Docker Compose v2.
+- **Sin Docker:** Python 3.11+ (probado con 3.13) y Node.js 20+ (probado con 22).
 - Navegador actual y acceso a internet para las imágenes del mapa.
 
 | Variable                | Por defecto             | Quién la usa      | Descripción                         |
@@ -56,11 +60,31 @@ falta para las próximas unidades en cada sentido.
 | `STALE_AFTER_SECONDS`   | `30`                    | backend           | Retira una unidad que deja de enviar |
 | `PUSH_INTERVAL_SECONDS` | `2`                     | backend           | Frecuencia del WebSocket            |
 | `WS_MAX_PER_IP`         | `100`                   | backend           | Conexiones simultáneas por IP       |
+| `RATE_LIMIT_PER_MINUTE` | `300`                   | backend           | Peticiones por minuto por IP        |
+| `MAX_FAILED_KEYS`       | `10`                    | backend           | Claves erradas antes del bloqueo    |
+| `KEY_LOCKOUT_MINUTES`   | `15`                    | backend           | Duración del bloqueo                |
 | `API_URL`               | `http://localhost:8003` | simulador         | Dirección del backend               |
 | `INTERVAL_SECONDS`      | `2`                     | simulador         | Frecuencia de envío                 |
 | `BACKEND_URL`           | `http://localhost:8003` | frontend          | Destino de `/api` y `/ws`           |
 
 ## Instalación y despliegue
+
+### Con Docker
+
+```bash
+git clone https://gitlab.nube.gob.ve/desarrollo-de-productos-minimos-viables-de-software/zulia/34088147/movilidad_inteligente.git
+cd movilidad_inteligente
+cp .env.example .env      # opcional
+docker compose up --build
+```
+
+- Aplicación: <http://localhost:8082>
+- API (Swagger / OpenAPI): <http://localhost:8082/docs>
+- El simulador arranca solo. Para detenerlo: `docker compose stop simulator`
+
+Solo nginx se publica; el backend y el simulador quedan en la red interna.
+
+### Sin Docker (desarrollo)
 
 ```bash
 git clone https://gitlab.nube.gob.ve/desarrollo-de-productos-minimos-viables-de-software/zulia/34088147/movilidad_inteligente.git
@@ -84,8 +108,9 @@ python3 simulator/simulator.py
 cd frontend && npm install && npm run dev
 ```
 
-- Aplicación: <http://localhost:5175>
-- API (Swagger / OpenAPI): <http://localhost:8003/docs>
+- Aplicación: <http://localhost:5175> (la instalación como PWA solo está en la versión
+  compilada, con Docker)
+- API: <http://localhost:8003/docs>
 
 **Pruebas:** `cd backend && .venv/bin/python -m unittest`
 
@@ -173,15 +198,22 @@ Mide qué tan bien el cálculo predice al simulador, **no a un servicio real**.
 - La ubicación del usuario solo se usa para responder la consulta: la aplicación no la
   almacena, aunque el registro de accesos del servidor sí anota la petición.
 - Conexiones WebSocket limitadas por IP.
+- 300 peticiones por minuto por IP. La telemetría con clave válida no cuenta, porque una flota
+  envía mucho más que una persona.
+- 10 claves de telemetría erradas bloquean esa IP durante 15 minutos.
+- Cabeceras `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options` y
+  `Referrer-Policy`; contenedores del backend y del simulador sin usuario `root`.
 - `/docs` es público a propósito, como documentación de la API.
 
 ## Recursos de terceros
 
 - Datos de rutas y paradas: © colaboradores de OpenStreetMap, licencia
   [ODbL](https://www.openstreetmap.org/copyright), obtenidos con Overpass API.
+- Imágenes de Docker: `python:3.13-slim`, `node:22-alpine` y `nginx:1.27-alpine`.
 - Imágenes del mapa: Esri (World Imagery: Esri, Maxar, Earthstar Geographics; y World Street
   Map), sujetas a sus condiciones de uso.
 - Librerías de código abierto: FastAPI, Pydantic, Starlette, Uvicorn, React, React DOM, Leaflet,
   React Leaflet y Vite.
+- Icono de la aplicación: dibujo propio.
 - Logo del Gobierno y MinCyT: tomado del instructivo oficial del Hackathon.
 - Asistente de inteligencia artificial usado en el desarrollo: Claude Code.
