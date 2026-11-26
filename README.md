@@ -248,3 +248,7 @@ Mide qué tan bien el cálculo predice al simulador, **no a un servicio real**.
 - Icono de la aplicación: dibujo propio.
 - Logo del Gobierno y MinCyT: tomado del instructivo oficial del Hackathon.
 - Asistente de inteligencia artificial usado en el desarrollo: Claude Code.
+
+## Presentación
+
+- [Diapositivas en PDF](docs/presentacion.pdf) ([versión editable](docs/presentacion.pptx))
