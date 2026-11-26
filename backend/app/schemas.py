@@ -56,3 +56,16 @@ class NearbyStop(BaseModel):
     lat: float
     lon: float
     distance_m: int  # straight line from the requested point
+
+
+class Arrival(BaseModel):
+    unit_id: str
+    seconds: int
+    distance_m: int  # following the route
+    turns_around: bool  # still heading the other way
+
+
+class DirectionArrivals(BaseModel):
+    direction: int
+    headsign: str
+    arrivals: list[Arrival]
