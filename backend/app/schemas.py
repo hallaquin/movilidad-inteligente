@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Stop(BaseModel):
@@ -30,3 +30,20 @@ class Line(BaseModel):
 class Network(BaseModel):
     attribution: str
     lines: list[Line]
+
+
+class Telemetry(BaseModel):
+    """One GPS report sent by a unit."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    unit_id: str = Field(pattern=r"^[A-Z0-9-]{2,16}$")
+    line_id: str
+    direction: int
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+    speed_kmh: float = Field(ge=0, le=120)
+
+
+class Unit(Telemetry):
+    seconds_ago: int
