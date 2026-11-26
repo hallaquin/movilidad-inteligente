@@ -78,6 +78,9 @@ cp .env.example .env      # opcional
 docker compose up --build
 ```
 
+Si la construcción no logra descargar dependencias (por ejemplo, con una VPN activa), use
+`BUILD_NETWORK=host docker compose up --build`.
+
 - Aplicación: <http://localhost:8082>
 - API (Swagger / OpenAPI): <http://localhost:8082/docs>
 - El simulador arranca solo. Para detenerlo: `docker compose stop simulator`

@@ -2,7 +2,7 @@ services:
   backend:
     build:
       context: ./backend
-      network: host  # use the host DNS during build (avoids DNS issues behind VPNs)
+      network: ${BUILD_NETWORK:-default}
     environment:
       TELEMETRY_KEY: ${TELEMETRY_KEY:-telemetry-demo-key}
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-300}
@@ -15,7 +15,7 @@ services:
   simulator:
     build:
       context: ./simulator
-      network: host
+      network: ${BUILD_NETWORK:-default}
     environment:
       API_URL: http://backend:8000
       TELEMETRY_KEY: ${TELEMETRY_KEY:-telemetry-demo-key}
@@ -26,7 +26,7 @@ services:
   frontend:
     build:
       context: ./frontend
-      network: host
+      network: ${BUILD_NETWORK:-default}
     ports:
       - "8082:80"
     depends_on:
