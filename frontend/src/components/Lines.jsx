@@ -1,20 +1,21 @@
 import { useEffect } from "react";
 import { CircleMarker, Polyline, Tooltip, useMap } from "react-leaflet";
 
-/** Zooms once so that every line is visible. */
-function FitToLines({ lines }) {
+/** Zooms to the whole network of the area, when it is first shown or changed. */
+function FitToArea({ lines, area }) {
   const map = useMap();
   useEffect(() => {
-    const points = lines.flatMap((line) => line.directions.flatMap((d) => d.path));
+    const points = lines.filter((line) => line.area === area)
+      .flatMap((line) => line.directions.flatMap((d) => d.path));
     if (points.length) map.fitBounds(points, { padding: [20, 20] });
-  }, [map, lines]);
+  }, [map, lines, area]);
   return null;
 }
 
-export default function Lines({ lines, onSelect }) {
+export default function Lines({ lines, allLines, area, onSelect }) {
   return (
     <>
-      <FitToLines lines={lines} />
+      <FitToArea lines={allLines} area={area} />
       {lines.map((line) =>
         line.directions.map((direction) => (
           <Polyline
