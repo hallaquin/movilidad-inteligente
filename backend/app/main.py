@@ -1,11 +1,12 @@
 import secrets
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 
 from . import fleet, live
 from .config import TELEMETRY_KEY
+from .nearest import nearest_stops
 from .network import NETWORK
-from .schemas import Network, Telemetry, Unit
+from .schemas import NearbyStop, Network, Telemetry, Unit
 
 app = FastAPI(title="Movilidad Inteligente")
 app.include_router(live.router)
@@ -26,6 +27,12 @@ def health():
 def network():
     """Lines, both directions of each, their paths and stops."""
     return NETWORK
+
+
+@app.get("/api/stops/nearest", response_model=list[NearbyStop])
+def nearest(lat: float = Query(ge=-90, le=90), lon: float = Query(ge=-180, le=180)):
+    """Closest stop of each line to a point, nearest first (Haversine)."""
+    return nearest_stops(lat, lon)
 
 
 @app.post("/api/telemetry", status_code=204, dependencies=[Depends(require_telemetry_key)])

@@ -47,3 +47,12 @@ class Telemetry(BaseModel):
 
 class Unit(Telemetry):
     seconds_ago: int
+
+
+class NearbyStop(BaseModel):
+    line_id: str
+    stop_id: str
+    name: str
+    lat: float
+    lon: float
+    distance_m: int  # straight line from the requested point
