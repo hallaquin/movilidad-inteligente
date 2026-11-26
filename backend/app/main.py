@@ -2,12 +2,13 @@ import secrets
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 
-from . import fleet
+from . import fleet, live
 from .config import TELEMETRY_KEY
 from .network import NETWORK
 from .schemas import Network, Telemetry, Unit
 
 app = FastAPI(title="Movilidad Inteligente")
+app.include_router(live.router)
 
 
 def require_telemetry_key(x_api_key: str = Header(default="")):
