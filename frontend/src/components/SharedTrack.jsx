@@ -1,8 +1,5 @@
 import L from "leaflet";
-import { useState } from "react";
-import { Polyline, useMap, useMapEvents } from "react-leaflet";
-
-const STRIPE_PIXELS = 4;
+import { Polyline, useMap } from "react-leaflet";
 
 /** Moves a path sideways by a number of screen pixels at the given zoom. */
 function offsetPath(map, path, pixels, zoom) {
@@ -19,16 +16,14 @@ function offsetPath(map, path, pixels, zoom) {
 }
 
 /** A corridor used by several lines: one thin stripe per line, side by side. */
-export default function SharedTrack({ path, lines }) {
+export default function SharedTrack({ path, lines, zoom, stripe }) {
   const map = useMap();
-  const [zoom, setZoom] = useState(() => map.getZoom());
-  useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
 
   return lines.map((line, i) => (
     <Polyline
       key={line.id}
-      positions={offsetPath(map, path, (i - (lines.length - 1) / 2) * STRIPE_PIXELS, zoom)}
-      pathOptions={{ color: line.color, weight: STRIPE_PIXELS, lineCap: "butt" }}
+      positions={offsetPath(map, path, (i - (lines.length - 1) / 2) * stripe, zoom)}
+      pathOptions={{ color: line.color, weight: stripe, lineCap: "butt" }}
     />
   ));
 }
