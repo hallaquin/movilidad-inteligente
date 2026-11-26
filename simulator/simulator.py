@@ -18,11 +18,16 @@ API_URL = os.getenv("API_URL", "http://localhost:8003")
 API_KEY = os.getenv("TELEMETRY_KEY", "telemetry-demo-key")
 INTERVAL = float(os.getenv("INTERVAL_SECONDS", "2"))
 
-# Units per direction, cruising speed range (km/h) and time stopped at each stop (s).
+# Cruising speed range (km/h) and time stopped at each stop (s).
 PROFILES = {
-    "METRO": {"units": 4, "speed": (28, 55), "dwell": (15, 30), "prefix": "TREN"},
-    "SURFACE": {"units": 3, "speed": (10, 28), "dwell": (10, 25), "prefix": "BUS"},
+    "METRO": {"speed": (28, 55), "dwell": (15, 30), "prefix": "TREN", "meters_per_unit": 4500},
+    "SURFACE": {"speed": (10, 28), "dwell": (10, 25), "prefix": "BUS", "meters_per_unit": 1800},
 }
+
+
+def units_for(length_m, profile):
+    """Longer routes get more units per direction, between 2 and 4."""
+    return min(max(round(length_m / profile["meters_per_unit"]), 2), 4)
 
 
 def distance(a, b):
@@ -107,11 +112,13 @@ def build_fleet(network):
         routes = [Route(direction) for direction in line["directions"]]
         profile = PROFILES[line["type"]]
         for direction, route in enumerate(routes):
-            for i in range(profile["units"]):
-                counters[line["id"]] = counters.get(line["id"], 0) + 1
-                unit_id = f"{profile['prefix']}-{counters[line['id']]:02d}"
+            count = units_for(route.length, profile)
+            for i in range(count):
+                # Numbered across all lines: the backend identifies units by this id.
+                counters[profile["prefix"]] = counters.get(profile["prefix"], 0) + 1
+                unit_id = f"{profile['prefix']}-{counters[profile['prefix']]:02d}"
                 # Spread them evenly along the route.
-                offset = route.length * (i + random.uniform(0.2, 0.8)) / profile["units"]
+                offset = route.length * (i + random.uniform(0.2, 0.8)) / count
                 fleet.append(Vehicle(unit_id, line, routes, direction, offset))
     return fleet
 
