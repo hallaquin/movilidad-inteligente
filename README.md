@@ -65,6 +65,7 @@ falta para las próximas unidades en cada sentido.
 | `KEY_LOCKOUT_MINUTES`   | `15`                    | backend           | Duración del bloqueo                |
 | `API_URL`               | `http://localhost:8003` | simulador         | Dirección del backend               |
 | `INTERVAL_SECONDS`      | `2`                     | simulador         | Frecuencia de envío                 |
+| `SEND_MODE`             | `unit`                  | simulador         | `unit`: un envío por unidad; `list`: uno con todas |
 | `BACKEND_URL`           | `http://localhost:8003` | frontend          | Destino de `/api` y `/ws`           |
 
 ## Instalación y despliegue
@@ -219,7 +220,7 @@ Mide qué tan bien el cálculo predice al simulador, **no a un servicio real**.
 | WS | `/ws/units` | Las mismas unidades, en tiempo real |
 | GET | `/api/stops/nearest?lat=&lon=` | Parada más cercana de cada línea |
 | GET | `/api/stops/{linea}/{parada}/arrivals` | Próximas unidades |
-| POST | `/api/telemetry` | Recibe la posición de una unidad (cabecera `X-API-Key`) |
+| POST | `/api/telemetry` | Recibe la posición de una unidad o una lista de hasta 100 (cabecera `X-API-Key`) |
 
 ## Seguridad
 

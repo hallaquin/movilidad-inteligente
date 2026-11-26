@@ -36,6 +36,7 @@ services:
     environment:
       API_URL: http://127.0.0.1:18003
       TELEMETRY_KEY: ${TELEMETRY_KEY:-telemetry-demo-key}
+      SEND_MODE: ${SEND_MODE:-unit}
     depends_on:
       backend:
         condition: service_healthy

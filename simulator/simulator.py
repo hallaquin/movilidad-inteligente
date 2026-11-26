@@ -18,6 +18,8 @@ from urllib.parse import urlsplit
 API_URL = os.getenv("API_URL", "http://localhost:8003")
 API_KEY = os.getenv("TELEMETRY_KEY", "telemetry-demo-key")
 INTERVAL = float(os.getenv("INTERVAL_SECONDS", "2"))
+# "unit": one request per unit, like independent GPS devices. "list": one with all of them.
+SEND_MODE = os.getenv("SEND_MODE", "unit")
 
 # Cruising speed range (km/h) and time stopped at each stop (s).
 PROFILES = {
@@ -134,11 +136,11 @@ class Uplink:
         self.connection = factory(parts.netloc, timeout=5)
         self.path = f"{parts.path.rstrip('/')}/api/telemetry"
 
-    def send(self, report):
-        """Sends the position of one unit; returns the HTTP status."""
+    def send(self, payload):
+        """Sends one position or a list of them; returns the HTTP status."""
         try:
             self.connection.request(
-                "POST", self.path, body=json.dumps(report),
+                "POST", self.path, body=json.dumps(payload),
                 headers={"Content-Type": "application/json", "X-API-Key": API_KEY},
             )
             response = self.connection.getresponse()
@@ -168,17 +170,17 @@ def main():
         time.sleep(INTERVAL)
         now = time.monotonic()
         elapsed, last = now - last, now
-        for vehicle in fleet:
-            report = vehicle.report(vehicle.advance(elapsed))
+        reports = [vehicle.report(vehicle.advance(elapsed)) for vehicle in fleet]
+        for payload in [reports] if SEND_MODE == "list" else reports:
             try:
-                status = uplink.send(report)
+                status = uplink.send(payload)
             except (OSError, http.client.HTTPException):
                 print("Sin conexión con el backend", flush=True)
                 break
             if status == 401:
                 raise SystemExit("El backend rechazó la clave de telemetría (TELEMETRY_KEY)")
             if status != 204:
-                print(f"{vehicle.unit_id}: error {status}", flush=True)
+                print(f"El backend respondió con error {status}", flush=True)
 
 
 if __name__ == "__main__":
