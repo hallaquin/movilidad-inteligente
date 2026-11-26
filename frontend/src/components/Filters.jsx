@@ -1,3 +1,5 @@
+export const WHOLE_COUNTRY = "Todo el país";
+
 const TYPES = [
   { value: "ALL", label: "Todos" },
   { value: "METRO", label: "Metro" },
@@ -10,6 +12,7 @@ export default function Filters({ areas, area, onArea, type, onType }) {
       <label>
         Ciudad{" "}
         <select value={area} onChange={(e) => onArea(e.target.value)}>
+          <option value={WHOLE_COUNTRY}>{WHOLE_COUNTRY}</option>
           {areas.map((name) => <option key={name} value={name}>{name}</option>)}
         </select>
       </label>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchNearest, fetchNetwork } from "./api.js";
 import ArrivalsPanel from "./components/ArrivalsPanel.jsx";
-import Filters from "./components/Filters.jsx";
+import Filters, { WHOLE_COUNTRY } from "./components/Filters.jsx";
 import Legend from "./components/Legend.jsx";
 import Lines from "./components/Lines.jsx";
 import SelectedStop from "./components/SelectedStop.jsx";
@@ -23,8 +23,9 @@ export default function App() {
   const [hidden, setHidden] = useState(() => new Set()); // lines switched off in the legend
 
   const areas = [...new Set(lines.map((line) => line.area))];
-  const ofType = lines.filter((line) => line.area === area && (type === "ALL" || line.type === type));
-  const visible = ofType.filter((line) => !hidden.has(line.id));
+  const ofType = lines.filter((line) => type === "ALL" || line.type === type);
+  const visible = ofType.filter((line) => !hidden.has(line.id)); // drawn in every city
+  const inLegend = ofType.filter((line) => area === WHOLE_COUNTRY || line.area === area);
   const findVisible = (id) => visible.find((line) => line.id === id);
   const nearbyVisible = nearby.filter((stop) => findVisible(stop.line_id));
 
@@ -79,7 +80,7 @@ export default function App() {
   const selectedLine = selected && findVisible(selected.line_id);
   // Other lines stopping at a station with the same name.
   const transfers = selected
-    ? visible.filter((line) => line.id !== selected.line_id
+    ? visible.filter((line) => line.id !== selected.line_id && line.area === selectedLine?.area
         && line.directions[0].stops.some((stop) => stop.id === selected.stop_id))
     : [];
 
@@ -104,7 +105,7 @@ export default function App() {
         <UserPoint point={point} nearest={nearbyVisible[0]} onPick={pickPoint} />
         <Units units={units} lines={visible} />
       </TransitMap>
-      <Legend lines={ofType} hidden={hidden} onToggle={toggleLine} />
+      <Legend lines={inLegend} hidden={hidden} onToggle={toggleLine} />
       <div className="panel">
         <div className="actions">
           <button type="button" onClick={useMyLocation}>Usar mi ubicación</button>

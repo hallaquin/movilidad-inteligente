@@ -1,11 +1,12 @@
 import { useEffect } from "react";
 import { CircleMarker, Polyline, Tooltip, useMap } from "react-leaflet";
+import { WHOLE_COUNTRY } from "./Filters.jsx";
 
-/** Zooms to the whole network of the area, when it is first shown or changed. */
+/** Zooms to a city, or to the whole country, when it is first shown or changed. */
 function FitToArea({ lines, area }) {
   const map = useMap();
   useEffect(() => {
-    const points = lines.filter((line) => line.area === area)
+    const points = lines.filter((line) => area === WHOLE_COUNTRY || line.area === area)
       .flatMap((line) => line.directions.flatMap((d) => d.path));
     if (points.length) map.fitBounds(points, { padding: [20, 20] });
   }, [map, lines, area]);
