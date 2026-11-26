@@ -22,3 +22,4 @@ body { margin: 0; background: var(--bg); }
 .brand { padding-left: 1rem; border-left: 1px solid rgba(255, 255, 255, 0.3); font-weight: 700; font-size: 1.15rem; }
 .muted { color: var(--muted); }
 .error { color: #7d2a23; padding: 0 16px; }
+.map { flex: 1; min-height: 0; }

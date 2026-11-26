@@ -1,3 +1,5 @@
+import TransitMap from "./components/TransitMap.jsx";
+
 export default function App() {
   return (
     <>
@@ -6,6 +8,7 @@ export default function App() {
              alt="República Bolivariana de Venezuela · Ministerio del Poder Popular para Ciencia y Tecnología" />
         <span className="brand">Transporte Caracas</span>
       </header>
+      <TransitMap />
     </>
   );
 }
