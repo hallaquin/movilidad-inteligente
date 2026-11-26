@@ -1,10 +1,6 @@
 import { useEffect } from "react";
 import { CircleMarker, Polyline, Popup, useMap } from "react-leaflet";
 
-/** Metro is drawn as a thick solid line; surface routes as a dashed one. */
-const pathStyle = (line) =>
-  line.type === "METRO" ? { weight: 7 } : { weight: 5, dashArray: "10 8" };
-
 /** Zooms once so that every line is visible. */
 function FitToLines({ lines }) {
   const map = useMap();
@@ -24,10 +20,20 @@ export default function Lines({ lines }) {
           <Polyline
             key={`${line.id}-${direction.id}`}
             positions={direction.path}
-            pathOptions={{ color: line.color, ...pathStyle(line) }}
+            pathOptions={{ color: line.color, weight: line.type === "METRO" ? 7 : 6 }}
           />
         )),
       )}
+      {/* Surface routes look dashed: a white stripe over the line. Dashing the line itself
+          would not work, because the two directions fill each other's gaps. */}
+      {lines.filter((line) => line.type === "SURFACE").map((line) => (
+        <Polyline
+          key={`${line.id}-stripe`}
+          positions={line.directions[0].path}
+          pathOptions={{ color: "#fff", weight: 2, dashArray: "8 10" }}
+          interactive={false}
+        />
+      ))}
       {/* Both directions share their stops, so one marker per stop is enough. */}
       {lines.map((line) =>
         line.directions[0].stops.map((stop) => (
