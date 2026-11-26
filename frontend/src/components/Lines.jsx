@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { CircleMarker, Polyline, Popup, useMap } from "react-leaflet";
+import { CircleMarker, Polyline, Tooltip, useMap } from "react-leaflet";
 
 /** Zooms once so that every line is visible. */
 function FitToLines({ lines }) {
@@ -11,7 +11,7 @@ function FitToLines({ lines }) {
   return null;
 }
 
-export default function Lines({ lines }) {
+export default function Lines({ lines, onSelect }) {
   return (
     <>
       <FitToLines lines={lines} />
@@ -42,12 +42,14 @@ export default function Lines({ lines }) {
             center={[stop.lat, stop.lon]}
             radius={6}
             pathOptions={{ color: line.color, weight: 3, fillColor: "#fff", fillOpacity: 1 }}
+            bubblingMouseEvents={false} // a click on a stop must not move the user's point
+            eventHandlers={{
+              click: () => onSelect({
+                line_id: line.id, stop_id: stop.id, name: stop.name, lat: stop.lat, lon: stop.lon,
+              }),
+            }}
           >
-            <Popup>
-              <strong>{stop.name}</strong>
-              <br />
-              {line.name}
-            </Popup>
+            <Tooltip>{stop.name}</Tooltip>
           </CircleMarker>
         )),
       )}
