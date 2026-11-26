@@ -1,15 +1,34 @@
-import { MapContainer, TileLayer } from "react-leaflet";
+import { LayersControl, MapContainer, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
 const CARACAS = [10.49, -66.88];
 
+const esriTiles = (service) =>
+  `https://server.arcgisonline.com/ArcGIS/rest/services/${service}/MapServer/tile/{z}/{y}/{x}`;
+
+const BASE_MAPS = [
+  {
+    name: "Satélite",
+    url: esriTiles("World_Imagery"),
+    attribution: "Imágenes © Esri, Maxar, Earthstar Geographics",
+  },
+  { name: "Calles", url: esriTiles("World_Street_Map"), attribution: "Mapa © Esri" },
+];
+
+// Routes and stops come from OpenStreetMap, whatever the background is.
+const DATA_CREDIT =
+  ' · Rutas © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>';
+
 export default function TransitMap({ children }) {
   return (
-    <MapContainer center={CARACAS} zoom={12} className="map">
-      <TileLayer
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='© <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>'
-      />
+    <MapContainer center={CARACAS} zoom={12} maxZoom={18} className="map">
+      <LayersControl position="topright" collapsed={false}>
+        {BASE_MAPS.map((base, index) => (
+          <LayersControl.BaseLayer key={base.name} name={base.name} checked={index === 0}>
+            <TileLayer url={base.url} attribution={base.attribution + DATA_CREDIT} />
+          </LayersControl.BaseLayer>
+        ))}
+      </LayersControl>
       {children}
     </MapContainer>
   );
