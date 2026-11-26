@@ -1,21 +1,14 @@
-import secrets
-
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 
 from . import eta, fleet, live
-from .config import TELEMETRY_KEY
 from .nearest import nearest_stops
 from .network import NETWORK
 from .schemas import DirectionArrivals, NearbyStop, Network, Telemetry, Unit
+from .security import ApiRateLimitMiddleware, require_telemetry_key
 
 app = FastAPI(title="Movilidad Inteligente")
+app.add_middleware(ApiRateLimitMiddleware)
 app.include_router(live.router)
-
-
-def require_telemetry_key(x_api_key: str = Header(default="")):
-    # compare_digest takes the same time whether the key is almost right or not.
-    if not secrets.compare_digest(x_api_key.encode(), TELEMETRY_KEY.encode()):
-        raise HTTPException(401, "Clave de telemetría inválida")
 
 
 @app.get("/api/health")
