@@ -87,6 +87,18 @@ Si la construcción no logra descargar dependencias (por ejemplo, con una VPN ac
 
 Solo nginx se publica; el backend y el simulador quedan en la red interna.
 
+### Si Docker no puede crear la red (Canaima GNU/Linux)
+
+Si al levantar aparece `failed to create network ... iptables failed`, use el archivo que trabaja
+con la red del equipo y no crea redes de Docker:
+
+```bash
+docker compose -f docker-compose.host.yml up --build
+```
+
+La aplicación queda igualmente en <http://localhost:8082>. Para detenerla:
+`docker compose -f docker-compose.host.yml down`. Esta modalidad es solo para Linux.
+
 ### Sin Docker (desarrollo)
 
 ```bash
