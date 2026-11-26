@@ -2,6 +2,7 @@ import unittest
 
 from app.geo import haversine, offsets, project
 from app.nearest import nearest_stops
+from app.network import NETWORK
 
 
 class GeoTest(unittest.TestCase):
@@ -21,10 +22,15 @@ class NearestTest(unittest.TestCase):
         self.assertEqual((first.line_id, first.stop_id), ("metro-l1", "plaza-venezuela"))
         self.assertLess(first.distance_m, 60)
 
-    def test_one_result_per_line_sorted_by_distance(self):
+    def test_one_result_per_line_of_the_area_sorted_by_distance(self):
         results = nearest_stops(10.48, -66.9)
-        self.assertEqual({s.line_id for s in results}, {"metro-l1", "buscaracas"})
+        caracas = {line.id for line in NETWORK.lines if line.area == "Caracas"}
+        self.assertEqual({s.line_id for s in results}, caracas)
         self.assertEqual(results, sorted(results, key=lambda s: s.distance_m))
+
+    def test_another_city_only_offers_its_own_lines(self):
+        results = nearest_stops(10.62, -71.65)  # Maracaibo
+        self.assertEqual([s.line_id for s in results], ["maracaibo-l1"])
 
 
 if __name__ == "__main__":
