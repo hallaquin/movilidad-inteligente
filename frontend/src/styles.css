@@ -38,6 +38,25 @@ p.legend { margin: 0; }
   padding: 0.5rem 16px; background: var(--surface); border-bottom: 1px solid var(--border);
 }
 .filters select { font: inherit; padding: 0.35rem 0.5rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.filters select { max-width: 11rem; }
+.search { position: relative; flex: 1 1 14rem; max-width: 24rem; }
+.search input {
+  font: inherit; width: 100%; padding: 0.35rem 0.6rem; border: 1px solid var(--border); border-radius: 8px;
+}
+/* Above the map, whose layers use z-index up to 1000. */
+.results {
+  position: absolute; z-index: 1200; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 0;
+  list-style: none; max-height: 50dvh; overflow-y: auto; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+.results li.muted { padding: 0.5rem 0.7rem; }
+.results button {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; width: 100%; padding: 0.5rem 0.7rem;
+  border: 0; border-radius: 0; background: none; color: var(--text); text-align: left;
+}
+.results button:hover, .results button:focus-visible { background: var(--bg); }
+.results .muted { font-size: 0.85rem; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .segmented { display: flex; }
 .segmented button { background: var(--surface); color: var(--text); border-color: var(--border); border-radius: 0; padding: 0.35rem 0.8rem; }
 .segmented button:first-child { border-radius: 8px 0 0 8px; }
@@ -68,6 +87,16 @@ button.chip[aria-pressed="true"] { background: var(--header); color: #fff; }
 .arrivals li { display: flex; justify-content: space-between; padding: 0.3rem 0; border-bottom: 1px solid var(--border); }
 
 @media (max-width: 640px) {
+  .topbar { gap: 0.6rem; padding: 0.4rem 12px; flex-wrap: nowrap; }
+  .gov-logo { height: 24px; }
+  .brand { padding-left: 0.6rem; font-size: 0.95rem; }
+  .filters { gap: 0.35rem; padding: 0.4rem 12px; }
+  /* The selected values say what each list is; the text stays for screen readers. */
+  .label-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .filters label { flex: 1 1 40%; }
+  .filters select { width: 100%; max-width: none; }
+  .search { flex: 1 1 45%; }
+  .segmented button { padding: 0.35rem 0.5rem; font-size: 0.85rem; }
   .legend { flex-wrap: nowrap; overflow-x: auto; gap: 1rem; padding: 0.3rem 16px; flex-shrink: 0; }
   .panel { max-height: 40dvh; }
 }

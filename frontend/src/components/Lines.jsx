@@ -2,21 +2,22 @@ import { useEffect } from "react";
 import { CircleMarker, Polyline, Tooltip, useMap } from "react-leaflet";
 import { WHOLE_COUNTRY } from "./Filters.jsx";
 
-/** Zooms to a city, or to the whole country, when it is first shown or changed. */
-function FitToArea({ lines, area }) {
+/** Zooms to a line, a city or the whole country, when it is first shown or changed. */
+function FitToView({ lines, area, only }) {
   const map = useMap();
   useEffect(() => {
-    const points = lines.filter((line) => area === WHOLE_COUNTRY || line.area === area)
+    const wanted = (line) => (only ? line.id === only : area === WHOLE_COUNTRY || line.area === area);
+    const points = lines.filter(wanted)
       .flatMap((line) => line.directions.flatMap((d) => d.path));
     if (points.length) map.fitBounds(points, { padding: [20, 20] });
-  }, [map, lines, area]);
+  }, [map, lines, area, only]);
   return null;
 }
 
-export default function Lines({ lines, allLines, area, onSelect }) {
+export default function Lines({ lines, allLines, area, only, onSelect }) {
   return (
     <>
-      <FitToArea lines={allLines} area={area} />
+      <FitToView lines={allLines} area={area} only={only} />
       {lines.map((line) =>
         line.directions.map((direction) => (
           <Polyline

@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { fetchNearest, fetchNetwork } from "./api.js";
 import ArrivalsPanel from "./components/ArrivalsPanel.jsx";
 import Filters, { WHOLE_COUNTRY } from "./components/Filters.jsx";
+import FocusStop from "./components/FocusStop.jsx";
 import Legend from "./components/Legend.jsx";
 import Lines from "./components/Lines.jsx";
 import SelectedStop from "./components/SelectedStop.jsx";
+import StopSearch from "./components/StopSearch.jsx";
 import TransitMap from "./components/TransitMap.jsx";
 import Units from "./components/Units.jsx";
 import UserPoint from "./components/UserPoint.jsx";
@@ -21,19 +23,61 @@ export default function App() {
   const [area, setArea] = useState("Caracas");
   const [type, setType] = useState("ALL");
   const [hidden, setHidden] = useState(() => new Set()); // lines switched off in the legend
+  const [only, setOnly] = useState(""); // id of the single line being shown, or all
+  const [focus, setFocus] = useState(null); // stop the map must center on
 
   const areas = [...new Set(lines.map((line) => line.area))];
   const ofType = lines.filter((line) => type === "ALL" || line.type === type);
-  const visible = ofType.filter((line) => !hidden.has(line.id)); // drawn in every city
-  const inLegend = ofType.filter((line) => area === WHOLE_COUNTRY || line.area === area);
+  const inArea = (line) => area === WHOLE_COUNTRY || line.area === area;
+  // Drawn in every city, unless a single line was chosen.
+  const visible = ofType.filter((line) => (only ? line.id === only : !hidden.has(line.id)));
+  const inLegend = ofType.filter((line) => (only ? line.id === only : inArea(line)));
   const findVisible = (id) => visible.find((line) => line.id === id);
   const nearbyVisible = nearby.filter((stop) => findVisible(stop.line_id));
 
   function changeArea(name) {
     setArea(name);
+    setOnly("");
+    clearSelection();
+  }
+
+  function clearSelection() {
     setPoint(null);
     setNearby([]);
     setSelected(null);
+    setFocus(null);
+  }
+
+  function changeType(value) {
+    setType(value);
+    setOnly("");
+  }
+
+  function showOnly(id) {
+    setOnly(id);
+    setFocus(null);
+    const line = lines.find((l) => l.id === id);
+    if (!line) return;
+    setArea(line.area);
+    toggleOn(line.id);
+    if (selected && selected.line_id !== id) clearSelection();
+  }
+
+  function toggleOn(id) {
+    setHidden((current) => new Set([...current].filter((other) => other !== id)));
+  }
+
+  function goToStop(line, stop) {
+    // Make sure the filters do not hide what was searched for.
+    if (type !== "ALL" && line.type !== type) setType("ALL");
+    if (only && only !== line.id) setOnly("");
+    toggleOn(line.id);
+    setArea(line.area);
+    setPoint(null);
+    setNearby([]);
+    const chosen = { line_id: line.id, stop_id: stop.id, name: stop.name, lat: stop.lat, lon: stop.lon };
+    setSelected(chosen);
+    setFocus(chosen);
   }
 
   function toggleLine(id) {
@@ -49,6 +93,7 @@ export default function App() {
   }, []);
 
   async function pickPoint(coordinates) {
+    setFocus(null);
     setPoint(coordinates);
     setLocationError("");
     try {
@@ -59,7 +104,8 @@ export default function App() {
       // Prefer a line that passes the filters.
       setSelected(stops.find((stop) => {
         const line = lines.find((l) => l.id === stop.line_id);
-        return line && !hidden.has(line.id) && (type === "ALL" || line.type === type);
+        return line && !hidden.has(line.id) && (type === "ALL" || line.type === type)
+          && (!only || line.id === only);
       }) ?? null);
     } catch {
       setLocationError("No se pudo buscar la parada más cercana.");
@@ -96,11 +142,16 @@ export default function App() {
              alt="República Bolivariana de Venezuela · Ministerio del Poder Popular para Ciencia y Tecnología" />
         <span className="brand">Transporte Público</span>
       </header>
-      <Filters areas={areas} area={area} onArea={changeArea} type={type} onType={setType} />
+      <Filters areas={areas} area={area} onArea={changeArea} lines={ofType.filter(inArea)}
+               only={only} onOnly={showOnly} type={type} onType={changeType}>
+        <StopSearch lines={lines} onPick={goToStop} />
+      </Filters>
       {failed && <p className="error">No se pudieron cargar las rutas. Recargue la página.</p>}
       {!live && <p className="error">Sin conexión en vivo. Reintentando…</p>}
       <TransitMap>
-        <Lines lines={visible} allLines={lines} area={area} onSelect={setSelected} />
+        <Lines lines={visible} allLines={lines} area={area} only={only}
+               onSelect={(stop) => { setFocus(null); setSelected(stop); }} />
+        <FocusStop stop={focus} />
         <SelectedStop stop={selectedLine ? selected : null} />
         <UserPoint point={point} nearest={nearbyVisible[0]} onPick={pickPoint} />
         <Units units={units} lines={visible} />
