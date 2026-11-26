@@ -1,6 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { CircleMarker, Polyline, Tooltip, useMap } from "react-leaflet";
+import { bundleLines } from "../bundles.js";
 import { WHOLE_COUNTRY } from "./Filters.jsx";
+import SharedTrack from "./SharedTrack.jsx";
 
 /** Zooms to a line, a city or the whole country, when it is first shown or changed. */
 function FitToView({ lines, area, only }) {
@@ -15,18 +17,23 @@ function FitToView({ lines, area, only }) {
 }
 
 export default function Lines({ lines, allLines, area, only, onSelect }) {
+  // `lines` is a new array on every render; recompute only when its content changes.
+  const ids = lines.map((line) => line.id).join();
+  const { single, shared } = useMemo(() => bundleLines(lines), [ids]);
+
   return (
     <>
       <FitToView lines={allLines} area={area} only={only} />
-      {lines.map((line) =>
-        line.directions.map((direction) => (
-          <Polyline
-            key={`${line.id}-${direction.id}`}
-            positions={direction.path}
-            pathOptions={{ color: line.color, weight: line.type === "METRO" ? 7 : 6 }}
-          />
-        )),
-      )}
+      {single.map(({ key, line, path }) => (
+        <Polyline
+          key={key}
+          positions={path}
+          pathOptions={{ color: line.color, weight: line.type === "METRO" ? 7 : 6 }}
+        />
+      ))}
+      {shared.map((track) => (
+        <SharedTrack key={track.key} path={track.path} lines={track.lines} />
+      ))}
       {/* Surface routes look dashed: a white stripe over the line. Dashing the line itself
           would not work, because the two directions fill each other's gaps. */}
       {lines.filter((line) => line.type === "SURFACE").map((line) => (
