@@ -168,7 +168,8 @@ Mide qué tan bien el cálculo predice al simulador, **no a un servicio real**.
 
 - Solo quien tiene la clave puede publicar posiciones; se compara en tiempo constante.
 - Los datos recibidos se validan (rangos, línea existente, sin campos desconocidos).
-- La ubicación del usuario solo se usa para la consulta; no se guarda.
+- La ubicación del usuario solo se usa para responder la consulta: la aplicación no la
+  almacena, aunque el registro de accesos del servidor sí anota la petición.
 - Conexiones WebSocket limitadas por IP.
 - `/docs` es público a propósito, como documentación de la API.
 
