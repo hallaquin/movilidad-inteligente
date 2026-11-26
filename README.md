@@ -219,7 +219,7 @@ Mide qué tan bien el cálculo predice al simulador, **no a un servicio real**.
 | WS | `/ws/units` | Las mismas unidades, en tiempo real |
 | GET | `/api/stops/nearest?lat=&lon=` | Parada más cercana de cada línea |
 | GET | `/api/stops/{linea}/{parada}/arrivals` | Próximas unidades |
-| POST | `/api/telemetry` | Recibe una posición o una lista de hasta 100 (cabecera `X-API-Key`) |
+| POST | `/api/telemetry` | Recibe la posición de una unidad (cabecera `X-API-Key`) |
 
 ## Seguridad
 

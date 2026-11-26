@@ -134,11 +134,11 @@ class Uplink:
         self.connection = factory(parts.netloc, timeout=5)
         self.path = f"{parts.path.rstrip('/')}/api/telemetry"
 
-    def send(self, reports):
-        """Sends all positions in a single request; returns the HTTP status."""
+    def send(self, report):
+        """Sends the position of one unit; returns the HTTP status."""
         try:
             self.connection.request(
-                "POST", self.path, body=json.dumps(reports),
+                "POST", self.path, body=json.dumps(report),
                 headers={"Content-Type": "application/json", "X-API-Key": API_KEY},
             )
             response = self.connection.getresponse()
@@ -168,16 +168,17 @@ def main():
         time.sleep(INTERVAL)
         now = time.monotonic()
         elapsed, last = now - last, now
-        reports = [vehicle.report(vehicle.advance(elapsed)) for vehicle in fleet]
-        try:
-            status = uplink.send(reports)
-        except (OSError, http.client.HTTPException):
-            print("Sin conexión con el backend", flush=True)
-            continue
-        if status == 401:
-            raise SystemExit("El backend rechazó la clave de telemetría (TELEMETRY_KEY)")
-        if status != 204:
-            print(f"El backend respondió con error {status}", flush=True)
+        for vehicle in fleet:
+            report = vehicle.report(vehicle.advance(elapsed))
+            try:
+                status = uplink.send(report)
+            except (OSError, http.client.HTTPException):
+                print("Sin conexión con el backend", flush=True)
+                break
+            if status == 401:
+                raise SystemExit("El backend rechazó la clave de telemetría (TELEMETRY_KEY)")
+            if status != 204:
+                print(f"{vehicle.unit_id}: error {status}", flush=True)
 
 
 if __name__ == "__main__":
