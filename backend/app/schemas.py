@@ -22,6 +22,7 @@ class Direction(BaseModel):
 class Line(BaseModel):
     id: str
     name: str
+    area: str  # city or metropolitan area
     type: Literal["METRO", "SURFACE"]
     color: str
     directions: list[Direction]
