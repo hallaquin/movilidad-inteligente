@@ -1,10 +1,15 @@
-from fastapi import Depends, FastAPI, HTTPException, Query
+from typing import Annotated
+
+from fastapi import Body, Depends, FastAPI, HTTPException, Query
 
 from . import eta, fleet, live
 from .nearest import nearest_stops
 from .network import NETWORK
 from .schemas import DirectionArrivals, NearbyStop, Network, Telemetry, Unit
 from .security import ApiRateLimitMiddleware, require_telemetry_key
+
+# Keeps the largest batch under the request size limit set in nginx.
+MAX_BATCH = 100
 
 app = FastAPI(title="Movilidad Inteligente")
 app.add_middleware(ApiRateLimitMiddleware)
@@ -38,10 +43,16 @@ async def stop_arrivals(line_id: str, stop_id: str):
 
 
 @app.post("/api/telemetry", status_code=204, dependencies=[Depends(require_telemetry_key)])
-async def receive_telemetry(telemetry: Telemetry):
-    if (telemetry.line_id, telemetry.direction) not in fleet.ROUTES:
+async def receive_telemetry(
+    telemetry: Telemetry | Annotated[list[Telemetry], Body(min_length=1, max_length=MAX_BATCH)],
+):
+    """One position, or many at once from a gateway that groups a fleet."""
+    reports = telemetry if isinstance(telemetry, list) else [telemetry]
+    # All are checked first: a batch is accepted whole or not at all.
+    if any((r.line_id, r.direction) not in fleet.ROUTES for r in reports):
         raise HTTPException(422, "Línea o sentido desconocido")
-    fleet.report(telemetry)
+    for report in reports:
+        fleet.report(report)
 
 
 @app.get("/api/units", response_model=list[Unit])

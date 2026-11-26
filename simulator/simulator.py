@@ -5,14 +5,15 @@ way real GPS devices would. No dependencies outside the standard library.
 
 Usage: python3 simulator/simulator.py
 """
+import http.client
 import json
 import math
 import os
 import random
 import time
-import urllib.error
 import urllib.request
 from bisect import bisect_right
+from urllib.parse import urlsplit
 
 API_URL = os.getenv("API_URL", "http://localhost:8003")
 API_KEY = os.getenv("TELEMETRY_KEY", "telemetry-demo-key")
@@ -123,13 +124,29 @@ def build_fleet(network):
     return fleet
 
 
-def send(report):
-    request = urllib.request.Request(
-        f"{API_URL}/api/telemetry",
-        data=json.dumps(report).encode(),
-        headers={"Content-Type": "application/json", "X-API-Key": API_KEY},
-    )
-    urllib.request.urlopen(request, timeout=5).close()
+class Uplink:
+    """One connection to the backend, kept open and reused for every report."""
+
+    def __init__(self, url):
+        parts = urlsplit(url)
+        secure = parts.scheme == "https"
+        factory = http.client.HTTPSConnection if secure else http.client.HTTPConnection
+        self.connection = factory(parts.netloc, timeout=5)
+        self.path = f"{parts.path.rstrip('/')}/api/telemetry"
+
+    def send(self, reports):
+        """Sends all positions in a single request; returns the HTTP status."""
+        try:
+            self.connection.request(
+                "POST", self.path, body=json.dumps(reports),
+                headers={"Content-Type": "application/json", "X-API-Key": API_KEY},
+            )
+            response = self.connection.getresponse()
+            response.read()  # must be consumed before the connection can be reused
+            return response.status
+        except (OSError, http.client.HTTPException):
+            self.connection.close()  # it reconnects on the next request
+            raise
 
 
 def load_network():
@@ -145,22 +162,22 @@ def load_network():
 def main():
     fleet = build_fleet(load_network())
     print(f"{len(fleet)} unidades reportando cada {INTERVAL:g} s a {API_URL}", flush=True)
+    uplink = Uplink(API_URL)
     last = time.monotonic()
     while True:
         time.sleep(INTERVAL)
         now = time.monotonic()
         elapsed, last = now - last, now
-        for vehicle in fleet:
-            report = vehicle.report(vehicle.advance(elapsed))
-            try:
-                send(report)
-            except urllib.error.HTTPError as error:
-                if error.code == 401:
-                    raise SystemExit("El backend rechazó la clave de telemetría (TELEMETRY_KEY)")
-                print(f"{vehicle.unit_id}: error {error.code}", flush=True)
-            except OSError:
-                print("Sin conexión con el backend", flush=True)
-                break
+        reports = [vehicle.report(vehicle.advance(elapsed)) for vehicle in fleet]
+        try:
+            status = uplink.send(reports)
+        except (OSError, http.client.HTTPException):
+            print("Sin conexión con el backend", flush=True)
+            continue
+        if status == 401:
+            raise SystemExit("El backend rechazó la clave de telemetría (TELEMETRY_KEY)")
+        if status != 204:
+            print(f"El backend respondió con error {status}", flush=True)
 
 
 if __name__ == "__main__":
