@@ -252,3 +252,4 @@ Mide qué tan bien el cálculo predice al simulador, **no a un servicio real**.
 ## Presentación
 
 - [Diapositivas en PDF](docs/presentacion.pdf) ([versión editable](docs/presentacion.pptx))
+- Generadas con python-pptx y LibreOffice, con asistencia de Claude Code.
