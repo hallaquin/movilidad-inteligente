@@ -27,7 +27,9 @@ falta para las próximas unidades en cada sentido.
   Metro de Maracaibo, Metro de Valencia y BusCaracas.
 - Ubicación del dispositivo o punto marcado en el mapa, y parada más cercana.
 - Próximas 3 unidades en cada sentido, actualizadas cada 3 segundos.
-- Filtros por ciudad, tipo de transporte y línea; detalle de cada parada y conexiones.
+- Filtros por ciudad, tipo de transporte y línea (una sola o varias desde la leyenda).
+- Búsqueda de paradas por nombre, sin importar mayúsculas ni acentos.
+- Detalle de cada parada al tocarla, con sus conexiones.
 - Simulador de GPS independiente y posiciones en tiempo real por WebSocket.
 
 **Fuera de alcance y limitaciones**
@@ -92,7 +94,7 @@ cd frontend && npm install && npm run dev
 1. Elija *Todo el país* y luego *Caracas*.
 2. Toque el mapa cerca de una estación: se resalta la más cercana y aparecen los tiempos.
 3. Siga una unidad: su posición y el tiempo de llegada se actualizan solos.
-4. Filtre por *Superficie*, o apague líneas en la leyenda.
+4. Busque «chacai», elija una sola línea en el selector o filtre por *Superficie*.
 5. Detenga el simulador: a los 30 segundos las unidades desaparecen del mapa.
 
 ## Arquitectura
