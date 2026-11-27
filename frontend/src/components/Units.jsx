@@ -1,20 +1,20 @@
 import L from "leaflet";
 import { Marker, Popup } from "react-leaflet";
 import { headingOnPath } from "../geo.js";
+import { vehicleName, vehicleSvg } from "../vehicles.js";
 
 const icons = new Map(); // building an icon on every update would redraw the whole marker
 
-/** Trains are squares and buses are circles, both with an arrow pointing where they go. */
+/** A train or a bus drawing, with a small arrow around it pointing where it goes. */
 function unitIcon(type, color, heading) {
   const key = `${type}-${color}-${heading}`;
   if (!icons.has(key)) {
     icons.set(key, L.divIcon({
       className: "unit-icon",
-      iconSize: [24, 24],
-      html: `<span class="unit ${type === "METRO" ? "train" : "bus"}" style="background:${color}">
-               <svg viewBox="0 0 24 24" style="transform:rotate(${heading}deg)">
-                 <path d="M12 4 L18 18 L12 15 L6 18 Z" fill="#fff"/>
-               </svg>
+      iconSize: [34, 34],
+      html: `<span class="unit ${type === "METRO" ? "train" : "bus"}" style="background:${color};color:${color}">
+               <i class="heading" style="transform:rotate(${heading}deg)"><b style="border-bottom-color:${color}"></b></i>
+               ${vehicleSvg(type)}
              </span>`,
     }));
   }
@@ -34,11 +34,12 @@ export default function Units({ units, lines }) {
         position={[unit.lat, unit.lon]}
         icon={unitIcon(line.type, line.color, heading)}
         zIndexOffset={1000}
+        title={`${vehicleName(line.type)} de ${line.name} hacia ${direction.headsign}`}
       >
-        <Popup>
-          <strong>{line.type === "METRO" ? "Tren" : "Autobús"} {unit.unit_id}</strong>
+        <Popup autoPan={false}>
+          <strong>{vehicleName(line.type)} · {unit.unit_id}</strong>
           <br />
-          {line.name} → {direction.headsign}
+          {line.name}<br />Va hacia <strong>{direction.headsign}</strong>
           <br />
           {unit.speed_kmh === 0 ? "Detenido en parada" : `${Math.round(unit.speed_kmh)} km/h`}
         </Popup>

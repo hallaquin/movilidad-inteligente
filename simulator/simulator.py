@@ -85,8 +85,11 @@ class Vehicle:
         self.speed = min(max(self.speed + random.uniform(-3, 3), low), high)
         target = self.offset + self.speed / 3.6 * seconds
 
-        next_stop = next((s for s in self.route.stops if s > self.offset + 0.5), None)
-        if next_stop is not None and target >= next_stop:
+        # Stop distances are whole metres and may exceed the path by a fraction, so arriving
+        # is measured against whichever comes first. Otherwise a unit stays stuck at the end.
+        last_stop = self.route.stops[-1]
+        next_stop = next((s for s in self.route.stops if s > self.offset + 0.5), last_stop)
+        if target >= min(next_stop, self.route.length):
             self.offset = next_stop
             self.dwell = random.uniform(*self.profile["dwell"])
             if next_stop >= self.route.stops[-1]:  # terminal: start the way back

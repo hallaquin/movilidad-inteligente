@@ -43,7 +43,7 @@ export default function TransitMap({ children }) {
       <KeepInVenezuela />
       <LayersControl position="topright" collapsed={false}>
         {BASE_MAPS.map((base, index) => (
-          <LayersControl.BaseLayer key={base.name} name={base.name} checked={index === 0}>
+          <LayersControl.BaseLayer key={base.name} name={base.name} checked={base.name === "Calles"}>
             <TileLayer url={base.url} attribution={base.attribution + DATA_CREDIT} />
           </LayersControl.BaseLayer>
         ))}
