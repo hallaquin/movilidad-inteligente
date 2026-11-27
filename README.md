@@ -2,7 +2,7 @@
 
 ## 🎬 Video de presentación
 
-**[▶ Ver el video (2:19)](docs/presentacion.mp4)** · [Diapositivas en PDF](docs/presentacion.pdf)
+**[▶ Ver el video (2:38)](docs/presentacion.mp4)** · [Diapositivas en PDF](docs/presentacion.pdf)
 
 ![Video de presentación de Movilidad Inteligente](docs/presentacion.mp4)
 
@@ -37,6 +37,10 @@ falta para las próximas unidades en cada sentido.
 - Próximas 3 unidades en cada sentido, actualizadas cada 3 segundos.
 - **«¿Salgo ya?»**: compara lo que tarda caminando hasta la parada con las próximas llegadas y
   responde en grande, con color y dibujo: «¡Salga ya!», «Salga en N min» o «Espere el siguiente».
+- **Pantalla de estación** (`/estacion`), para un televisor en el andén: mapa en vivo de los alrededores con las unidades
+  acercándose, minutos en grande de cada línea y sentido, y la próxima llegada de las líneas vecinas (a menos de 600 m en línea recta). La
+  estación se elige una vez y queda en la dirección, por ejemplo
+  <http://localhost:8082/estacion?ciudad=Caracas&estacion=Plaza%20Venezuela>.
 - Filtros por ciudad, tipo de transporte y línea (una sola o varias desde la leyenda).
 - Búsqueda de paradas por nombre, sin importar mayúsculas ni acentos.
 - Detalle de cada parada al tocarla, con sus conexiones.
