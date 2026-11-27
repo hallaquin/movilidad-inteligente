@@ -1,4 +1,5 @@
 import { useState } from "react";
+import VehicleIcon from "./VehicleIcon.jsx";
 
 /**
  * Legend of the lines on screen; each entry also shows or hides its line.
@@ -17,10 +18,7 @@ export default function Legend({ lines, hidden, onToggle }) {
         {lines.map((line) => (
           <li key={line.id}>
             <button type="button" aria-pressed={!hidden.has(line.id)} onClick={() => onToggle(line.id)}>
-              <span
-                className="swatch"
-                style={{ borderColor: line.color, borderStyle: line.type === "METRO" ? "solid" : "dashed" }}
-              />
+              <VehicleIcon type={line.type} color={line.color} />
               {line.name}
             </button>
           </li>
