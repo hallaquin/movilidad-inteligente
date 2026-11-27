@@ -26,9 +26,11 @@ falta para las próximas unidades en cada sentido.
 
 **Implementado**
 
-- Mapa interactivo (vista satélite o de calles) con rutas, paradas y unidades en movimiento.
-- Metro (línea continua, unidades cuadradas) y superficie (franja discontinua, unidades
-  redondas), con una flecha que indica el sentido.
+- Mapa interactivo (vista de calles o satélite) con rutas, paradas y unidades en movimiento.
+- Metro (línea continua, dibujo de tren) y superficie (franja discontinua, dibujo de autobús),
+  con una flecha que indica el sentido.
+- Pensado para leerse sin palabras: dibujos de tren, autobús y persona, línea punteada hasta la
+  parada más cercana y minutos en grande.
 - 9 líneas: Metro de Caracas (L1, L2 y su ramal a Zoológico, L3, L4), Metro Los Teques,
   Metro de Maracaibo, Metro de Valencia y BusCaracas.
 - Ubicación del dispositivo o punto marcado en el mapa, y parada más cercana.
@@ -156,7 +158,7 @@ cd frontend && npm install && npm run dev
 1. Elija *Todo el país* y luego *Caracas*.
 2. Toque el mapa cerca de una estación: se resalta la más cercana y aparecen los tiempos.
 3. Siga una unidad: su posición y el tiempo de llegada se actualizan solos.
-4. Busque «chacai», elija una sola línea en el selector o filtre por *Superficie*.
+4. Busque «chacai», elija una sola línea en el selector o filtre por *Autobús*.
 5. Detenga el simulador: a los 30 segundos las unidades desaparecen del mapa.
 
 ## Arquitectura
