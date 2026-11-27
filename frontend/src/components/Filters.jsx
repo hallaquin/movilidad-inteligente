@@ -3,7 +3,7 @@ export const WHOLE_COUNTRY = "Todo el país";
 const TYPES = [
   { value: "ALL", label: "Todos" },
   { value: "METRO", label: "Metro" },
-  { value: "SURFACE", label: "Superficie" },
+  { value: "SURFACE", label: "Autobús" },
 ];
 
 export default function Filters({ areas, area, onArea, lines, only, onOnly, type, onType, children }) {

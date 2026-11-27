@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { fetchArrivals } from "../api.js";
+import { formatDistance } from "../text.js";
+import VehicleIcon from "./VehicleIcon.jsx";
 
 const REFRESH_MS = 3000;
 
 function waitText(seconds) {
-  if (seconds === 0) return "En la parada";
+  if (seconds === 0) return "¡Ya está!";
   if (seconds < 60) return "Llegando";
   return `${Math.round(seconds / 60)} min`;
 }
@@ -31,11 +33,11 @@ export default function ArrivalsPanel({ stop, line }) {
   }, [stop.line_id, stop.stop_id]);
 
   return (
-    <section aria-live="polite">
-      <h2>{stop.name}</h2>
+    <section>
+      <h2><VehicleIcon type={line.type} color={line.color} /> {stop.name}</h2>
       <p className="muted">
         {line.name}
-        {stop.distance_m !== undefined && ` · parada más cercana, a ${stop.distance_m} m en línea recta`}
+        {stop.distance_m !== undefined && ` · la más cercana, a ${formatDistance(stop.distance_m)}`}
       </p>
       {failed && <p className="error">No se pudo actualizar el tiempo de llegada.</p>}
       <div className="directions">
@@ -43,13 +45,13 @@ export default function ArrivalsPanel({ stop, line }) {
           <div key={direction.direction}>
             <h3>Hacia {direction.headsign}</h3>
             {direction.arrivals.length === 0 ? (
-              <p className="muted">Sin unidades en camino.</p>
+              <p className="muted">No viene ninguno.</p>
             ) : (
               <ul className="arrivals">
                 {direction.arrivals.map((arrival) => (
                   <li key={arrival.unit_id}>
                     <strong>{waitText(arrival.seconds)}</strong>
-                    <span className="muted">{arrival.unit_id}</span>
+                    <VehicleIcon type={line.type} color={line.color} />
                   </li>
                 ))}
               </ul>
