@@ -13,7 +13,7 @@ function unitIcon(type, color, heading) {
       className: "unit-icon",
       iconSize: [34, 34],
       html: `<span class="unit ${type === "METRO" ? "train" : "bus"}" style="background:${color};color:${color}">
-               <i class="heading" style="transform:rotate(${heading}deg)"><b style="border-bottom-color:${color}"></b></i>
+               <i class="heading" style="transform:rotate(${heading}deg)"><b></b></i>
                ${vehicleSvg(type)}
              </span>`,
     }));
