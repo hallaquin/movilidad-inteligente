@@ -72,10 +72,18 @@ p.legend { margin: 0; }
 .unit.train, .vehicle.train { border-radius: 8px; }
 .unit.bus, .vehicle.bus { border-radius: 50%; }
 .unit svg { width: 25px; height: 25px; }
-.heading { position: absolute; inset: -10px; pointer-events: none; }
+/* Direction arrow: black with a white edge, so it stands out on every line colour and on both
+   background maps. */
+.heading {
+  position: absolute; inset: -15px; pointer-events: none;
+}
 .heading b {
-  position: absolute; top: 0; left: 50%; margin-left: -6px;
-  border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 9px solid;
+  position: absolute; top: 0; left: 50%; margin-left: -9px; width: 18px; height: 14px; background: #fff;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.heading b::after {
+  content: ""; position: absolute; inset: 3.5px 3px 1.5px; background: #000;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 .vehicle { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; vertical-align: middle; }
 .vehicle svg { width: 21px; height: 21px; }
