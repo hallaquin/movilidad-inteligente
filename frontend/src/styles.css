@@ -126,3 +126,16 @@ button.chip[aria-pressed="true"] { background: var(--header); color: #fff; }
 button, .filters select, .search input { min-height: 44px; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #1a6fd4; outline-offset: 2px; }
 .results { max-height: 45dvh; }
+
+/* "Should I leave now?" Colour, drawing and size, so it is understood without much reading. */
+.walk { margin: 0.2rem 0; font-weight: 600; }
+.advice {
+  display: flex; align-items: center; gap: 0.6rem; margin: 0.2rem 0 0.4rem; padding: 0.45rem 0.8rem;
+  border-radius: 10px; font-size: 1.5rem; font-weight: 800; color: #fff;
+}
+.advice svg { width: 36px; height: 36px; flex: none; }
+.advice-now { background: #1d7a3f; }
+.advice-later { background: #1f5fa8; }
+.advice-none { background: #8a5a00; }
+.arrivals li.missed strong, .arrivals li.missed .vehicle { opacity: 0.4; }
+.arrivals li.target { background: #e3eefb; box-shadow: inset 5px 0 0 #1f5fa8; padding-left: 0.7rem; }
