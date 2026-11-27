@@ -10,7 +10,7 @@ function unitIcon(type, color, heading) {
   const key = `${type}-${color}-${heading}`;
   if (!icons.has(key)) {
     icons.set(key, L.divIcon({
-      className: "unit-icon",
+      className: "unit-icon glide", // slides between reports, see styles.css
       iconSize: [34, 34],
       html: `<span class="unit ${type === "METRO" ? "train" : "bus"}" style="background:${color};color:${color}">
                <i class="heading" style="transform:rotate(${heading}deg)"><b></b></i>
