@@ -226,3 +226,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .station-here:not(.two) .station-line, .station-here:not(.two) .station-next { font-size: 2vh; }
 .station-here:not(.two) h2 { font-size: 2.6vh; margin: 0; }
 .station-here:not(.two) .station-first { font-size: 7vh; }
+
+/* Small arrow at the right of the bottom panel: puts it away to see more map. */
+.sheet { position: relative; }
+.sheet.lowered { height: 52px; background: var(--surface); border-top: 1px solid var(--border); }
+.lower-toggle {
+  position: absolute; z-index: 5; top: 4px; right: 8px; display: grid; place-items: center;
+  width: 44px; padding: 0; background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+}
+.sheet .legend { padding-right: 64px; }

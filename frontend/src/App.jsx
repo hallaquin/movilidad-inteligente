@@ -26,6 +26,7 @@ export default function App() {
   const [hidden, setHidden] = useState(() => new Set()); // lines switched off in the legend
   const [only, setOnly] = useState(""); // id of the single line being shown, or all
   const [focus, setFocus] = useState(null); // stop the map must center on
+  const [lowered, setLowered] = useState(false); // bottom panel put away to see more map
 
   const areas = [...new Set(lines.map((line) => line.area))];
   const ofType = lines.filter((line) => type === "ALL" || line.type === type);
@@ -131,6 +132,9 @@ export default function App() {
     );
   }
 
+  // Choosing a place or a stop brings the panel back, or the answer would not be seen.
+  useEffect(() => setLowered(false), [point, selected?.line_id, selected?.stop_id]);
+
   const selectedLine = selected && findVisible(selected.line_id);
   // Other lines stopping at a station with the same name.
   const transfers = selected
@@ -164,6 +168,16 @@ export default function App() {
         <UserPoint point={point} nearest={nearbyVisible[0]} onPick={pickPoint} />
         <Units units={units} lines={visible} />
       </TransitMap>
+      <div className={lowered ? "sheet lowered" : "sheet"}>
+      <button type="button" className="lower-toggle" aria-expanded={!lowered} onClick={() => setLowered(!lowered)}
+              aria-label={lowered ? "Mostrar información" : "Ver más mapa"}
+              title={lowered ? "Mostrar información" : "Ver más mapa"}>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+             strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+          <path d={lowered ? "M5 15 l7 -7 7 7" : "M5 9 l7 7 7 -7"} />
+        </svg>
+      </button>
+      <div hidden={lowered}>
       <Legend lines={inLegend} hidden={hidden} onToggle={toggleLine} />
       <div className="panel">
         <div className="actions">
@@ -197,6 +211,8 @@ export default function App() {
             ))}
           </div>
         )}
+      </div>
+      </div>
       </div>
     </>
   );
