@@ -2,7 +2,7 @@
 
 ## 🎬 Video de presentación
 
-**[▶ Ver el video (2:19)](docs/presentacion.mp4)** · [Diapositivas en PDF](docs/presentacion.pdf)
+**[▶ Ver el video (2:38)](docs/presentacion.mp4)** · [Diapositivas en PDF](docs/presentacion.pdf)
 
 ![Video de presentación de Movilidad Inteligente](docs/presentacion.mp4)
 
