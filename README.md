@@ -2,7 +2,7 @@
 
 ## 🎬 Video de presentación
 
-**[▶ Ver el video (2:12)](docs/presentacion.mp4)** · [Diapositivas en PDF](docs/presentacion.pdf)
+**[▶ Ver el video (2:19)](docs/presentacion.mp4)** · [Diapositivas en PDF](docs/presentacion.pdf)
 
 ![Video de presentación de Movilidad Inteligente](docs/presentacion.mp4)
 
@@ -35,6 +35,8 @@ falta para las próximas unidades en cada sentido.
   Metro de Maracaibo, Metro de Valencia y BusCaracas.
 - Ubicación del dispositivo o punto marcado en el mapa, y parada más cercana.
 - Próximas 3 unidades en cada sentido, actualizadas cada 3 segundos.
+- **«¿Salgo ya?»**: compara lo que tarda caminando hasta la parada con las próximas llegadas y
+  responde en grande, con color y dibujo: «¡Salga ya!», «Salga en N min» o «Espere el siguiente».
 - Filtros por ciudad, tipo de transporte y línea (una sola o varias desde la leyenda).
 - Búsqueda de paradas por nombre, sin importar mayúsculas ni acentos.
 - Detalle de cada parada al tocarla, con sus conexiones.
@@ -194,6 +196,13 @@ distancia = 2 · R · asin(√h)          R = 6.371.000 m
 
 Se devuelve la parada más cercana de cada línea, de menor a mayor distancia, y solo de la zona
 de la más próxima (una estación de otra ciudad no sirve).
+
+## ¿Salgo ya?
+
+Caminata = distancia en línea recta × 1,3 (las calles son más largas) ÷ 1,2 m/s. Se busca la
+primera unidad que llega después de esa caminata; la espera sugerida es lo que sobra menos un minuto
+de margen. Es una **estimación**: no calcula la ruta real a pie. Con más de 30 minutos de caminata no
+se muestra el consejo.
 
 ## Tiempo estimado de llegada
 
