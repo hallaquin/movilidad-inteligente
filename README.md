@@ -1,5 +1,11 @@
 # Movilidad Inteligente: tiempos de espera en el transporte público
 
+## 🎬 Video de presentación
+
+**[▶ Ver el video (2:12)](docs/presentacion.mp4)** · [Diapositivas en PDF](docs/presentacion.pdf)
+
+![Video de presentación de Movilidad Inteligente](docs/presentacion.mp4)
+
 ## Participantes
 
 - Jorge Rincón, desarrollador
@@ -205,9 +211,9 @@ tiempo = distancia que falta siguiendo la ruta / velocidad media reciente
 
 | Si faltan      | Error medio Metro | Error medio superficie |
 |----------------|-------------------|------------------------|
-| Menos de 5 min | 17 s              | 25 s                   |
-| De 5 a 15 min  | 67 s              | 91 s                   |
-| Más de 15 min  | 152 s             | 226 s (pocas muestras) |
+| Menos de 5 min | 16 s              | 25 s                   |
+| De 5 a 15 min  | 67 s              | 99 s                   |
+| Más de 15 min  | 144 s             | 312 s (pocas muestras) |
 
 Mide qué tan bien el cálculo predice al simulador, **no a un servicio real**.
 
@@ -253,3 +259,7 @@ Mide qué tan bien el cálculo predice al simulador, **no a un servicio real**.
 
 - [Diapositivas en PDF](docs/presentacion.pdf) ([versión editable](docs/presentacion.pptx))
 - Generadas con python-pptx y LibreOffice, con asistencia de Claude Code.
+- [Video](docs/presentacion.mp4): voz del participante; demostración grabada de la aplicación real
+  con un guion automatizado (posiciones simuladas y ubicación de prueba), montada con ffmpeg y con
+  reducción de ruido RNNoise ([modelo](https://github.com/GregorR/rnnoise-models)), con asistencia de
+  Claude Code.

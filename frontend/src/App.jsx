@@ -11,6 +11,7 @@ import TransitMap from "./components/TransitMap.jsx";
 import Units from "./components/Units.jsx";
 import UserPoint from "./components/UserPoint.jsx";
 import useUnits from "./hooks/useUnits.js";
+import { formatDistance } from "./text.js";
 
 export default function App() {
   const [lines, setLines] = useState([]);
@@ -98,6 +99,13 @@ export default function App() {
     setLocationError("");
     try {
       const stops = await fetchNearest(coordinates);
+      // Far from every line (another country or city): a "closest stop" would be absurd.
+      if (stops[0].distance_m > 30000) {
+        setNearby([]);
+        setSelected(null);
+        setLocationError("Aquí no hay paradas cerca. Toque el mapa en Caracas, Maracaibo o Valencia.");
+        return;
+      }
       setNearby(stops);
       const closest = lines.find((line) => line.id === stops[0].line_id);
       if (closest) setArea(closest.area);
@@ -160,9 +168,20 @@ export default function App() {
       <div className="panel">
         <div className="actions">
           <button type="button" onClick={useMyLocation}>Usar mi ubicación</button>
-          <span className="muted">o toque el mapa para marcar un punto</span>
+          <span className="muted">o toque el mapa</span>
         </div>
-        {locationError && <p className="error">{locationError}</p>}
+        {locationError && <p className="error" role="alert">{locationError}</p>}
+        {selectedLine && <ArrivalsPanel stop={selected} line={selectedLine} />}
+        {selectedLine && transfers.length > 0 && (
+          <div className="actions">
+            <span className="muted">También pasan por aquí:</span>
+            {transfers.map((line) => (
+              <button key={line.id} type="button" className="chip" onClick={() => selectTransfer(line)}>
+                {line.name}
+              </button>
+            ))}
+          </div>
+        )}
         {nearbyVisible.length > 1 && (
           <div className="actions">
             {nearbyVisible.slice(0, 3).map((stop) => (
@@ -173,18 +192,7 @@ export default function App() {
                 aria-pressed={selected?.line_id === stop.line_id && selected?.stop_id === stop.stop_id}
                 onClick={() => setSelected(stop)}
               >
-                {lines.find((line) => line.id === stop.line_id)?.name}: {stop.name} · {stop.distance_m} m
-              </button>
-            ))}
-          </div>
-        )}
-        {selectedLine && <ArrivalsPanel stop={selected} line={selectedLine} />}
-        {selectedLine && transfers.length > 0 && (
-          <div className="actions">
-            <span className="muted">También pasan por aquí:</span>
-            {transfers.map((line) => (
-              <button key={line.id} type="button" className="chip" onClick={() => selectTransfer(line)}>
-                {line.name}
+                {lines.find((line) => line.id === stop.line_id)?.name}: {stop.name} · {formatDistance(stop.distance_m)}
               </button>
             ))}
           </div>
