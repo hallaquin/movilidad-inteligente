@@ -205,9 +205,9 @@ tiempo = distancia que falta siguiendo la ruta / velocidad media reciente
 
 | Si faltan      | Error medio Metro | Error medio superficie |
 |----------------|-------------------|------------------------|
-| Menos de 5 min | 17 s              | 25 s                   |
-| De 5 a 15 min  | 67 s              | 91 s                   |
-| Más de 15 min  | 152 s             | 226 s (pocas muestras) |
+| Menos de 5 min | 16 s              | 25 s                   |
+| De 5 a 15 min  | 67 s              | 99 s                   |
+| Más de 15 min  | 144 s             | 312 s (pocas muestras) |
 
 Mide qué tan bien el cálculo predice al simulador, **no a un servicio real**.
 
