@@ -36,7 +36,7 @@ export default function Units({ units, lines }) {
         zIndexOffset={1000}
         title={`${vehicleName(line.type)} de ${line.name} hacia ${direction.headsign}`}
       >
-        <Popup>
+        <Popup autoPan={false}>
           <strong>{vehicleName(line.type)} · {unit.unit_id}</strong>
           <br />
           {line.name}<br />Va hacia <strong>{direction.headsign}</strong>

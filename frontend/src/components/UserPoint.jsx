@@ -15,17 +15,24 @@ export default function UserPoint({ point, nearest, onPick }) {
   const map = useMap();
   useMapEvents({ click: (event) => onPick([event.latlng.lat, event.latlng.lng]) });
 
-  // Bring both the user and the closest stop into view, also when the panel below changes
-  // size and leaves the map smaller.
+  // Bring both the user and the closest stop into view. The panel below grows right after
+  // choosing a point, so it is repeated for a moment; later the map stays where it is left.
   useEffect(() => {
+    const settled = Date.now() + 1500;
+    let moved = false;
+    const stopFitting = () => { moved = true; };
+    map.on("dragstart", stopFitting);
     const observer = new ResizeObserver(() => {
       map.invalidateSize({ animate: false });
-      if (point && nearest) {
+      if (point && nearest && !moved && Date.now() < settled) {
         map.fitBounds([point, [nearest.lat, nearest.lon]], { padding: [45, 45], maxZoom: 15 });
       }
     });
     observer.observe(map.getContainer()); // also fires once right away
-    return () => observer.disconnect();
+    return () => {
+      map.off("dragstart", stopFitting);
+      observer.disconnect();
+    };
   }, [map, point, nearest?.stop_id, nearest?.line_id]);
 
   if (!point) return null;
