@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { LayersControl, MapContainer, TileLayer, useMap } from "react-leaflet";
+import { LayersControl, MapContainer, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
 const CARACAS = [10.49, -66.88];
@@ -36,11 +36,23 @@ function KeepInVenezuela() {
   return null;
 }
 
+/** Zooming moves every marker at once: they must jump there, not slide. */
+function NoGlideWhileZooming() {
+  const map = useMapEvents({
+    zoomstart: () => map.getContainer().classList.add("zooming"),
+    // Next frames: by then the markers are already in their new places.
+    zoomend: () => requestAnimationFrame(() => requestAnimationFrame(
+      () => map.getContainer().classList.remove("zooming"))),
+  });
+  return null;
+}
+
 export default function TransitMap({ children }) {
   return (
     <MapContainer center={CARACAS} zoom={12} minZoom={LOWEST_ZOOM} maxZoom={18}
                   maxBounds={VENEZUELA} maxBoundsViscosity={1} className="map">
       <KeepInVenezuela />
+      <NoGlideWhileZooming />
       <LayersControl position="topright" collapsed={false}>
         {BASE_MAPS.map((base, index) => (
           <LayersControl.BaseLayer key={base.name} name={base.name} checked={base.name === "Calles"}>
